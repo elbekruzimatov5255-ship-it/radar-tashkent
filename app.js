@@ -110,6 +110,7 @@
     if (settings.follow) map.setView([now.lat, now.lon], Math.max(map.getZoom(), 15), { animate: true });
     setGps('on', `GPS ±${Math.round(p.coords.accuracy || 0)} m`);
     check();
+    if (wantHere) { wantHere = false; openCamDialog(now.lat, now.lon); }
   }
 
   function check() {
@@ -167,6 +168,7 @@
     setGps('wait', 'GPS qidirilmoqda…');
     watchId = navigator.geolocation.watchPosition(onPosition, err => {
       setGps('off', err.code === 1 ? 'Ruxsat berilmadi' : 'GPS xatosi');
+      if (wantHere) { wantHere = false; toast(err.code === 1 ? 'Joylashuvga ruxsat berilmadi. Kamerani "+ Xaritadan" orqali qo\'shing' : 'GPS topilmadi. "+ Xaritadan" orqali qo\'shing', true); }
     }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 });
     try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
     running(true);
@@ -184,30 +186,50 @@
     if (isRunning && !document.hidden && !wakeLock) try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {}
   });
 
+  // ---------- Dialog va xabar (eski iOS uchun zaxira bilan) ----------
+  const hasDlg = typeof HTMLDialogElement === 'function' && 'showModal' in HTMLDialogElement.prototype;
+  if (!hasDlg) document.body.classList.add('nodlg');
+  const openDlg = d => { try { if (hasDlg) d.showModal(); else d.setAttribute('open', ''); } catch { d.setAttribute('open', ''); } };
+  const closeDlg = d => { try { if (hasDlg && d.open) d.close(); } catch {} d.removeAttribute('open'); };
+  let toastT;
+  function toast(text, err) {
+    const t = $('toast'); t.textContent = text; t.classList.toggle('err', !!err); t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3000);
+  }
+
   // ---------- Kamera qo'shish ----------
-  let pending = null, addMode = false;
+  let pending = null, addMode = false, wantHere = false;
   function openCamDialog(lat, lon) {
     pending = { lat, lon };
     $('camNote').value = '';
     $('camDir').querySelector('[value=cur]').disabled = heading == null;
     $('camDir').value = '';
-    $('camDlg').showModal();
+    openDlg($('camDlg'));
   }
-  $('camDlg').addEventListener('close', () => {
-    if ($('camDlg').returnValue !== 'ok' || !pending) return;
-    const lim = parseInt($('camLimit').value, 10);
-    cams.push({
+  $('camCancel').onclick = () => { pending = null; closeDlg($('camDlg')); };
+  $('camSave').onclick = () => {
+    if (!pending) { closeDlg($('camDlg')); return; }
+    const raw = $('camLimit').value.replace(/\D/g, '');
+    const lim = raw ? parseInt(raw, 10) : 0;
+    if (lim > 150) { toast('Cheklov 150 km/soatdan oshmasin', true); return; }
+    const cam = {
       id: 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       lat: +pending.lat.toFixed(6), lon: +pending.lon.toFixed(6),
       type: $('camType').value, limit: lim > 0 ? lim : null,
       dir: $('camDir').value === 'cur' && heading != null ? Math.round(heading) : null,
       note: $('camNote').value.trim(), src: 'user'
-    });
-    pending = null; saveCams(); check();
-  });
+    };
+    cams.push(cam); pending = null; closeDlg($('camDlg'));
+    saveCams(); check();
+    map.panTo([cam.lat, cam.lon]);
+    toast(`Kamera qo'shildi (jami ${cams.length} ta)`);
+  };
   $('hereBtn').onclick = () => {
-    if (!pos) { $('nextInfo').textContent = 'Avval "Boshlash"ni bosing (joylashuv kerak)'; return; }
-    openCamDialog(pos.lat, pos.lon);
+    if (pos) { openCamDialog(pos.lat, pos.lon); return; }
+    if ($('setSim').checked) { toast('Sinov rejimida avval xaritani bosib joy tanlang', true); if (!isRunning) start(); return; }
+    wantHere = true;
+    toast('Joylashuv aniqlanmoqda… biroz kuting');
+    if (!isRunning) start();
   };
   const setAddMode = v => { addMode = v; $('addHint').hidden = !v; };
   $('mapAddBtn').onclick = () => setAddMode(true);
@@ -226,7 +248,8 @@
   // ---------- Menyu ----------
   $('setDist').value = settings.dist; $('setTol').value = settings.tol;
   $('setBeep').checked = settings.beep; $('setVoice').checked = settings.voice; $('setFollow').checked = settings.follow;
-  $('menuBtn').onclick = () => { $('menuMsg').textContent = ''; $('menuDlg').showModal(); };
+  $('menuBtn').onclick = () => { $('menuMsg').textContent = ''; openDlg($('menuDlg')); };
+  $('menuClose').onclick = () => closeDlg($('menuDlg'));
   for (const [id, key, prop] of [['setDist', 'dist', 'value'], ['setTol', 'tol', 'value'], ['setBeep', 'beep', 'checked'], ['setVoice', 'voice', 'checked'], ['setFollow', 'follow', 'checked']])
     $(id).addEventListener('change', () => { settings[key] = $(id)[prop]; save('radar.settings', settings); check(); });
   $('simSpeed').oninput = () => { $('simSpeedVal').textContent = $('simSpeed').value; };

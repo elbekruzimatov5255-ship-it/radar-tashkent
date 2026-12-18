@@ -25,6 +25,7 @@
 </div>
 
 <div id="map"></div>
+<div id="toast" class="toast" hidden></div>
 <div id="addHint" class="hint" hidden>Xaritada kamera turgan joyni bosing <button id="addCancel">Bekor qilish</button></div>
 
 <section class="panel">
@@ -45,7 +46,7 @@
 </section>
 
 <dialog id="camDlg">
-  <form id="camForm" method="dialog">
+  <form id="camForm" onsubmit="return false">
     <h2 id="camTitle">Kamera qo'shish</h2>
     <label>Turi
       <select id="camType">
@@ -56,7 +57,7 @@
       </select>
     </label>
     <label>Tezlik cheklovi (km/soat)
-      <input id="camLimit" type="number" inputmode="numeric" min="0" max="150" step="10" value="60">
+      <input id="camLimit" type="text" inputmode="numeric" pattern="[0-9]*" value="60">
     </label>
     <label>Kuzatish yo'nalishi (ixtiyoriy)
       <select id="camDir">
@@ -67,12 +68,12 @@
     <label>Izoh
       <input id="camNote" type="text" placeholder="Masalan: Amir Temur ko'chasi">
     </label>
-    <div class="row"><button value="cancel" formnovalidate>Bekor</button><button id="camSave" class="primary" value="ok">Saqlash</button></div>
+    <div class="row"><button type="button" id="camCancel">Bekor</button><button type="button" id="camSave" class="primary">Saqlash</button></div>
   </form>
 </dialog>
 
 <dialog id="menuDlg">
-  <form method="dialog">
+  <form onsubmit="return false">
     <h2>Sozlamalar</h2>
     <label>Ogohlantirish masofasi
       <select id="setDist">
@@ -101,7 +102,7 @@
     <label>Sinov tezligi: <b id="simSpeedVal">60</b> km/soat
       <input id="simSpeed" type="range" min="0" max="140" step="5" value="60">
     </label>
-    <div class="row"><button value="close" class="primary">Yopish</button></div>
+    <div class="row"><button type="button" id="menuClose" class="primary">Yopish</button></div>
   </form>
 </dialog>
 
