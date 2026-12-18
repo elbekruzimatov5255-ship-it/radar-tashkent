@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Radar ogohlantirish — Toshkent</title>
+<meta name="theme-color" content="#0b1726">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand"><img src="icon.svg" alt=""><b>Radar ogohlantirish</b></div>
+  <span id="gps" class="gps off">GPS o'chiq</span>
+</header>
+
+<div id="alert" class="alert" hidden>
+  <div id="alertType">Radar</div>
+  <div id="alertDist" class="big">500 m</div>
+  <div id="alertLimit"></div>
+</div>
+
+<div id="map"></div>
+<div id="addHint" class="hint" hidden>Xaritada kamera turgan joyni bosing <button id="addCancel">Bekor qilish</button></div>
+
+<section class="panel">
+  <div class="speed" id="speedBox">
+    <div id="speed" class="num">0</div><div class="unit">km/soat</div>
+  </div>
+  <div class="next">
+    <div class="lbl">Keyingi kamera</div>
+    <div id="nextInfo">—</div>
+  </div>
+  <div class="limit" id="limitSign" hidden><span id="limitVal">60</span></div>
+  <div class="btns">
+    <button id="startBtn" class="primary">Boshlash</button>
+    <button id="hereBtn">+ Shu yerda kamera</button>
+    <button id="mapAddBtn">+ Xaritadan</button>
+    <button id="menuBtn">Menyu</button>
+  </div>
+</section>
+
+<dialog id="camDlg">
+  <form id="camForm" method="dialog">
+    <h2 id="camTitle">Kamera qo'shish</h2>
+    <label>Turi
+      <select id="camType">
+        <option value="radar">Tezlik radari (statsionar)</option>
+        <option value="kamera">Fotokamera / svetofor kamerasi</option>
+        <option value="orta">O'rtacha tezlik nazorati</option>
+        <option value="mobil">Ko'chma radar (YPX posti)</option>
+      </select>
+    </label>
+    <label>Tezlik cheklovi (km/soat)
+      <input id="camLimit" type="number" inputmode="numeric" min="0" max="150" step="10" value="60">
+    </label>
+    <label>Kuzatish yo'nalishi (ixtiyoriy)
+      <select id="camDir">
+        <option value="">Har ikki yo'nalish</option>
+        <option value="cur">Hozirgi harakat yo'nalishim</option>
+      </select>
+    </label>
+    <label>Izoh
+      <input id="camNote" type="text" placeholder="Masalan: Amir Temur ko'chasi">
+    </label>
+    <div class="row"><button value="cancel" formnovalidate>Bekor</button><button id="camSave" class="primary" value="ok">Saqlash</button></div>
+  </form>
+</dialog>
+
+<dialog id="menuDlg">
+  <form method="dialog">
+    <h2>Sozlamalar</h2>
+    <label>Ogohlantirish masofasi
+      <select id="setDist">
+        <option value="auto">Avtomatik (tezlikka qarab)</option>
+        <option value="300">300 m</option>
+        <option value="500">500 m</option>
+        <option value="800">800 m</option>
+      </select>
+    </label>
+    <label>Tezlik oshganda ogohlantirish (+ km/soat)
+      <input id="setTol" type="number" min="0" max="30" value="5">
+    </label>
+    <label class="chk"><input id="setBeep" type="checkbox" checked> Ovozli signal</label>
+    <label class="chk"><input id="setVoice" type="checkbox" checked> Ovozli xabar (gapirish)</label>
+    <label class="chk"><input id="setFollow" type="checkbox" checked> Xarita meni kuzatsin</label>
+
+    <h2>Kameralar bazasi <small id="camCount"></small></h2>
+    <button type="button" id="osmBtn">OpenStreetMap'dan Toshkent kameralarini yuklash</button>
+    <button type="button" id="exportBtn">Bazani faylga saqlash (JSON)</button>
+    <label class="filebtn">Fayldan yuklash (JSON)<input id="importFile" type="file" accept=".json,application/json"></label>
+    <button type="button" id="clearBtn" class="danger">Barcha kameralarni o'chirish</button>
+    <p id="menuMsg" class="msg"></p>
+
+    <h2>Sinov rejimi</h2>
+    <label class="chk"><input id="setSim" type="checkbox"> Yoqish: xaritani bossangiz, o'sha joyga "borasiz"</label>
+    <label>Sinov tezligi: <b id="simSpeedVal">60</b> km/soat
+      <input id="simSpeed" type="range" min="0" max="140" step="5" value="60">
+    </label>
+    <div class="row"><button value="close" class="primary">Yopish</button></div>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

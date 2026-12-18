@@ -1,0 +1,11 @@
+{
+  "name": "Radar ogohlantirish — Toshkent",
+  "short_name": "Radar",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1726",
+  "theme_color": "#0b1726",
+  "lang": "uz",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
